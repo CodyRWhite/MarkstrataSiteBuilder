@@ -145,7 +145,8 @@ library declares what it holds:
 
 The walk, the menu and the sync wait all follow `documentExtensions`. The index names have to end
 in one of them too, or the generated indexes are published but never recognised AS indexes -
-`Test-MarkstrataAccess` checks that pairing and fails when it does not hold.
+`Test-MarkstrataAccess` checks that pairing and fails when it does not hold. An index named `.html`
+or `.htm` is written as HTML, with ordinary relative links the HTML web part opens in place.
 
 `Convert-MarkstrataLink` and the media commands stay Markdown-only: wiki links and Markdown image
 syntax are features of Markdown, not of the library.

@@ -1243,6 +1243,117 @@ Describe 'Document discovery is extension-aware' {
     }
 }
 
+Describe 'New-MarkstrataIndex for an HTML library' {
+    BeforeAll {
+        $script:HtmlState = & $script:Module {
+            $saved = [pscustomobject]@{
+                Extensions = Get-OptionalProperty $script:Config.Markdown 'documentExtensions' $null
+                Wiki       = $script:Config.Markdown.useWikiLinks
+                Home       = $script:Config.MarkdownIndex.homeFileName
+                Index      = $script:Config.MarkdownIndex.indexFileName
+                Intro      = $script:Config.MarkdownIndex.homeIntro
+            }
+            $script:Config.Markdown | Add-Member -NotePropertyName documentExtensions -NotePropertyValue @('.html', '.htm') -Force
+            $script:Config.Markdown.useWikiLinks = $true
+            $script:Config.MarkdownIndex.homeFileName = 'Home.html'
+            $script:Config.MarkdownIndex.indexFileName = '{Category}.html'
+            $script:Config.MarkdownIndex.homeIntro = 'Read <this> first'
+            $saved
+        }
+
+        $script:HtmlRoot = Join-Path $TestDrive 'html-library'
+        foreach ($folder in 'Alpha', 'Alpha/Section', 'Gamma and Delta') {
+            New-Item -ItemType Directory -Force -Path (Join-Path $script:HtmlRoot $folder) | Out-Null
+        }
+        foreach ($name in 'Alpha/Page One.html', 'Alpha/Section/Page & Two #3.htm', 'Gamma and Delta/Page Three.html', 'Alpha/Notes.md') {
+            Set-Content -LiteralPath (Join-Path $script:HtmlRoot $name) -Value 'x' -Encoding utf8NoBOM
+        }
+
+        $script:HtmlResult = New-MarkstrataIndex -LibraryRoot $script:HtmlRoot
+        # Twice, because the second run finds the indexes the first one wrote.
+        New-MarkstrataIndex -LibraryRoot $script:HtmlRoot | Out-Null
+        $script:HtmlHome = Get-Content -LiteralPath (Join-Path $script:HtmlRoot 'Home.html') -Raw
+        $script:HtmlAlpha = Get-Content -LiteralPath (Join-Path $script:HtmlRoot 'Alpha/Alpha.html') -Raw
+    }
+
+    AfterAll {
+        & $script:Module {
+            param($Saved)
+            if ($null -eq $Saved.Extensions) {
+                [void]$script:Config.Markdown.PSObject.Properties.Remove('documentExtensions')
+            }
+            else {
+                $script:Config.Markdown | Add-Member -NotePropertyName documentExtensions -NotePropertyValue $Saved.Extensions -Force
+            }
+            $script:Config.Markdown.useWikiLinks = $Saved.Wiki
+            $script:Config.MarkdownIndex.homeFileName = $Saved.Home
+            $script:Config.MarkdownIndex.indexFileName = $Saved.Index
+            $script:Config.MarkdownIndex.homeIntro = $Saved.Intro
+        } $script:HtmlState
+    }
+
+    It 'finds the HTML documents, and only those' {
+        $script:HtmlResult.Categories | Should -Be 2
+        $script:HtmlResult.Documents  | Should -Be 3
+        $script:HtmlAlpha | Should -Not -Match 'Notes'
+    }
+
+    It 'writes HTML with no Markdown left in it' {
+        foreach ($text in $script:HtmlHome, $script:HtmlAlpha) {
+            $text | Should -Match '^<!doctype html>'
+            $text | Should -Match '<meta charset="utf-8">'
+            $text | Should -Not -Match '\[\['
+            $text | Should -Not -Match '(?m)^(#|- |---)'
+            { [xml]($text -replace '<!doctype html>', '' -replace '<meta[^>]*>', '' -replace '<hr>', '') } | Should -Not -Throw
+        }
+    }
+
+    It 'links to the file itself, with the extension it really has' {
+        $script:HtmlAlpha | Should -Match ([regex]::Escape('<li><a href="Page%20One.html">Page One</a></li>'))
+        $script:HtmlAlpha | Should -Match ([regex]::Escape('<li><a href="Section/Page%20%26%20Two%20%233.htm">Page &amp; Two #3</a></li>'))
+        $script:HtmlAlpha | Should -Match '<h2>Section</h2>'
+        $script:HtmlAlpha | Should -Match ([regex]::Escape('<a href="../Home.html">Back to the home page</a>'))
+    }
+
+    It 'does not list an index as one of its own documents' {
+        $script:HtmlAlpha | Should -Not -Match 'href="Alpha\.html"'
+        ([regex]::Matches($script:HtmlAlpha, '<li>')).Count | Should -Be 2
+    }
+
+    It 'groups the home index and escapes what it writes' {
+        $script:HtmlHome | Should -Match '<h2>Group One</h2>'
+        $script:HtmlHome | Should -Match ([regex]::Escape('<a href="Gamma%20and%20Delta/Gamma%20and%20Delta.html">Gamma &amp; Delta</a>'))
+        $script:HtmlHome | Should -Match ([regex]::Escape('<p>Read &lt;this&gt; first</p>'))
+    }
+
+    It 'links to the page instead when wiki links are off' {
+        $link = & $script:Module {
+            $script:Config.Markdown.useWikiLinks = $false
+            try { Format-HtmlDocumentLink -Folder 'Alpha' -FileName 'Page One.html' -Text 'Page One' -SourceFolder 'Alpha' }
+            finally { $script:Config.Markdown.useWikiLinks = $true }
+        }
+        $link | Should -Be '<a href="/sites/docs/SitePages/Docs/Alpha/Page%20One.aspx">Page One</a>'
+    }
+}
+
+Describe 'New-MarkstrataIndex keeps its Markdown exactly' {
+    # Every index is rewritten on every run, so a stray blank line is a change to every category in
+    # the library, synced to everybody.
+    It 'writes the whole category index as it always has' {
+        $root = Join-Path $TestDrive 'exact'
+        New-Item -ItemType Directory -Force -Path (Join-Path $root 'Alpha/Section') | Out-Null
+        Set-Content -LiteralPath (Join-Path $root 'Alpha/Page One.md') -Value 'x'
+        Set-Content -LiteralPath (Join-Path $root 'Alpha/Section/Page Two.md') -Value 'x'
+        New-MarkstrataIndex -LibraryRoot $root | Out-Null
+
+        Get-Content -LiteralPath (Join-Path $root 'Alpha/Alpha.md') -Raw | Should -BeExactly (@(
+            '# Alpha', '', '- [[Page One]]', '', '## Section', '', '- [[Section/Page Two|Page Two]]', '',
+            '---', '', '[[../Home|Back to the home page]]', '') -join "`n")
+        Get-Content -LiteralPath (Join-Path $root 'Home.md') -Raw | Should -BeExactly (@(
+            '# Documentation', '', '## Group One', '', '- [[Alpha/Alpha|Alpha]]', '') -join "`n")
+    }
+}
+
 AfterAll {
     Remove-Module MarkstrataSiteBuilder -ErrorAction SilentlyContinue
 }
