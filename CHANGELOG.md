@@ -4,6 +4,19 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Index screens for an HTML library are written as HTML.** An index whose name ends in `.html` or
+  `.htm` is now an HTML document with ordinary links, which the HTML web part opens in place. It used
+  to be Markdown inside an `.html` file, so a reader saw the raw syntax. A Markdown library's indexes
+  come out exactly as before.
+
+### Fixed
+- **`New-MarkstrataIndex` lists the documents `markdown.documentExtensions` names.** It still looked
+  for `*.md` on its own, so an HTML library got a home index with no categories on it and no category
+  indexes at all.
+
 ## [1.5.0] - 2026-09-22
 
 ### Added

@@ -1,18 +1,23 @@
 function New-MarkstrataIndex {
     <#
     .SYNOPSIS
-        Generate the landing screens as Markdown: one home index plus one index per category folder.
+        Generate the landing screens: one home index plus one index per category folder.
 
     .DESCRIPTION
-        The index screens are Markdown documents like everything else, so they render through the
-        same web part and can be hand-edited afterwards if a category needs a real introduction.
+        The index screens are documents like everything else in the library, so they render through
+        the same web part.
 
-          <libraryRoot>\Home.md                 -> SitePages/<pageRootFolder>/Home.aspx
-          <libraryRoot>\<Category>\Index.md     -> SitePages/<pageRootFolder>/<Category>/Index.aspx
+          <libraryRoot>\Home.md                    -> SitePages/<pageRootFolder>/Home.aspx
+          <libraryRoot>\<Category>\<Category>.md   -> SitePages/<pageRootFolder>/<Category>/<Category>.aspx
+
+        Which documents are listed follows markdown.documentExtensions, and the language an index is
+        written in follows its own file name: call them "{Category}.html" and "Home.html" for a
+        library of HTML documents and they are written as HTML.
 
         The home index lists the categories, grouped by theme to match the menu; a category index
         lists that category's documents and links back home. Links point at the destination PAGE of
-        each document, not at the .md file, so a reader never lands on raw Markdown.
+        each document, or at the document itself when markdown.useWikiLinks is on; either way it
+        opens in the web part, so a reader never lands on the raw file.
 
         Deliberately plain: links and headings, no document counts or other derived figures. A count
         written onto a generated page is wrong the moment anyone adds or retires a document without
@@ -67,14 +72,18 @@ function New-MarkstrataIndex {
     # Recurse: the TOP-LEVEL folder is the category, and anything deeper (Alpha\Section\Subsection) is a
     # section within it. Listing only the category folder's own files silently drops every nested
     # document from its index.
+    $documentExtensions = Get-MarkstrataDocumentExtension
     $categories = [ordered]@{}
     foreach ($folder in (Get-ChildItem -LiteralPath $LibraryRoot -Directory)) {
         # The index is now named after its folder, so it can only be excluded by its full path: a
         # name match would also drop a legitimate nested document that happens to share the name
         # (Alpha/Section/Alpha.md), and the category would silently stop listing it.
         $indexFullPath = Join-Path $folder.FullName (Get-MarkdownIndexFileName -Folder $folder.Name)
-        $documents = @(Get-ChildItem -LiteralPath $folder.FullName -File -Filter "*.md" -Recurse |
-            Where-Object { $_.FullName -ne $indexFullPath -and -not $_.Name.StartsWith("~$") } |
+        $documents = @(Get-ChildItem -LiteralPath $folder.FullName -File -Recurse |
+            Where-Object {
+                $_.FullName -ne $indexFullPath -and
+                (Test-MarkstrataDocumentFile -Name $_.Name -Extension $documentExtensions)
+            } |
             Sort-Object FullName)
         if ($documents.Count -eq 0) { continue }
         $categories[$folder.Name] = [pscustomobject]@{ Root = $folder.FullName; Documents = $documents }
@@ -108,37 +117,29 @@ function New-MarkstrataIndex {
         }
         $subPaths = @("") + @($bySubPath.Keys | Where-Object { $_ } | Sort-Object)
 
-        $lines = [System.Collections.Generic.List[string]]::new()
-        $lines.Add("# $displayName")
-        $lines.Add("")
-        foreach ($subPath in $subPaths) {
+        $sections = @(foreach ($subPath in $subPaths) {
             if (-not $bySubPath.Contains($subPath)) { continue }
-            if ($subPath) {
-                $lines.Add("## $($subPath -replace '/', ' / ')")
-                $lines.Add("")
+            $documentFolder = if ($subPath) { "$slug/$subPath" } else { $slug }
+            [pscustomobject]@{
+                Heading = $subPath -replace '/', ' / '
+                Links   = @($bySubPath[$subPath] | ForEach-Object {
+                    [pscustomobject]@{
+                        Folder   = $documentFolder
+                        FileName = $_.Name
+                        Text     = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+                    }
+                })
             }
-            foreach ($document in $bySubPath[$subPath]) {
-                $leaf = [System.IO.Path]::GetFileNameWithoutExtension($document.Name)
-                $documentFolder = if ($subPath) { "$slug/$subPath" } else { $slug }
-                $lines.Add("- $(Format-MarkdownDocumentLink -Folder $documentFolder -LeafName $leaf -Text $leaf -SourceFolder $slug)")
-            }
-            $lines.Add("")
-        }
-        # Each section block ends with a blank line; drop it so the divider is not preceded by two.
-        while ($lines.Count -gt 0 -and [string]::IsNullOrWhiteSpace($lines[$lines.Count - 1])) {
-            $lines.RemoveAt($lines.Count - 1)
-        }
-        if (-not [string]::IsNullOrWhiteSpace($backLinkText)) {
-            $lines.Add("")
-            $lines.Add("---")
-            $lines.Add("")
-            $lines.Add((Format-MarkdownDocumentLink -Folder "" -LeafName $homeLeaf -Text $backLinkText -SourceFolder $slug))
+        })
+        $backLink = if (-not [string]::IsNullOrWhiteSpace($backLinkText)) {
+            [pscustomobject]@{ Folder = ""; FileName = $homeFileName; Text = $backLinkText }
         }
 
         $indexFileName = Get-MarkdownIndexFileName -Folder $slug
         $indexLeaf = [System.IO.Path]::GetFileNameWithoutExtension($indexFileName)
         $indexPath = Join-Path (Join-Path $LibraryRoot $slug) $indexFileName
-        $content = ($lines -join "`n").TrimEnd() + "`n"
+        $content = Format-MarkstrataIndexDocument -FileName $indexFileName -Title $displayName `
+            -Section $sections -BackLink $backLink -SourceFolder $slug
 
         if ($PSCmdlet.ShouldProcess($indexPath, "Write category index")) {
             Set-Content -LiteralPath $indexPath -Value $content -Encoding utf8NoBOM -NoNewline
@@ -154,13 +155,6 @@ function New-MarkstrataIndex {
     }
 
     # --- The home index -------------------------------------------------------------------------
-    $homeLines = [System.Collections.Generic.List[string]]::new()
-    $homeLines.Add("# $homeTitle")
-    $homeLines.Add("")
-    if (-not [string]::IsNullOrWhiteSpace($homeIntro)) {
-        $homeLines.Add($homeIntro)
-        $homeLines.Add("")
-    }
     # Grouped by theme, matching the menu. The menu's group nodes deep-link to these headings, so
     # the heading text and the group name must stay identical - the anchor is generated from it.
     $useGroups = [bool](Get-OptionalProperty $config.Navigation "useGroups" $true)
@@ -169,30 +163,34 @@ function New-MarkstrataIndex {
 
     # A plain list, not a table: document counts on a generated page go stale the moment anyone
     # adds or retires a document without re-running, and a one-column table is just a list anyway.
-    $writeCategoryList = {
-        param($Slugs)
-        foreach ($categorySlug in $Slugs) {
-            $displayName = Get-MarkdownCategoryDisplayName -FolderSlug $categorySlug
-            $categoryLeaf = [System.IO.Path]::GetFileNameWithoutExtension((Get-MarkdownIndexFileName -Folder $categorySlug))
-            $homeLines.Add("- $(Format-MarkdownDocumentLink -Folder $categorySlug -LeafName $categoryLeaf -Text $displayName)")
+    $listCategories = {
+        param($Heading, $Slugs)
+        [pscustomobject]@{
+            Heading = $Heading
+            Links   = @($Slugs | ForEach-Object {
+                [pscustomobject]@{
+                    Folder   = $_
+                    FileName = Get-MarkdownIndexFileName -Folder $_
+                    Text     = Get-MarkdownCategoryDisplayName -FolderSlug $_
+                }
+            })
         }
     }
 
-    if ($useGroups) {
+    $homeSections = @(if ($useGroups) {
         foreach ($group in (Get-MarkstrataCategoryGroup -Category @($slugByDisplay.Keys))) {
             $groupSlugs = @($group.Categories | ForEach-Object { $slugByDisplay[$_] } | Where-Object { $_ })
             if ($groupSlugs.Count -eq 0) { continue }
-            $homeLines.Add("## $($group.Name)")
-            $homeLines.Add("")
-            & $writeCategoryList $groupSlugs
-            $homeLines.Add("")
+            & $listCategories $group.Name $groupSlugs
         }
-    } else {
-        & $writeCategoryList $orderedSlugs
     }
+    elseif ($orderedSlugs.Count -gt 0) {
+        & $listCategories "" $orderedSlugs
+    })
 
     $homePath = Join-Path $LibraryRoot $homeFileName
-    $homeContent = ($homeLines -join "`n").TrimEnd() + "`n"
+    $homeContent = Format-MarkstrataIndexDocument -FileName $homeFileName -Title $homeTitle -Intro $homeIntro `
+        -Section $homeSections
     if ($PSCmdlet.ShouldProcess($homePath, "Write home index")) {
         Set-Content -LiteralPath $homePath -Value $homeContent -Encoding utf8NoBOM -NoNewline
     }

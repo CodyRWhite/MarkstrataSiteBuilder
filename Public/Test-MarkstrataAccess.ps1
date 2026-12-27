@@ -106,10 +106,10 @@ function Test-MarkstrataAccess {
             Where-Object { Test-MarkstrataDocumentFile -Name ([string]$_.FieldValues.FileLeafRef) -Extension $documentExtensions })
         $documentCount = $documents.Count
         if ($documentCount -eq 0) {
-            & $record "Document library" "Warn" "'$libraryTitle' is reachable but holds no .md files yet."
+            & $record "Document library" "Warn" "'$libraryTitle' is reachable but holds no $($documentExtensions -join ' or ') files yet."
         }
         else {
-            & $record "Document library" "Pass" "'$libraryTitle' holds $documentCount Markdown document(s)."
+            & $record "Document library" "Pass" "'$libraryTitle' holds $documentCount document(s)."
         }
     }
     catch {
