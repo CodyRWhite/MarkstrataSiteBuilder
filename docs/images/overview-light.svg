@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img">
+<title>How MarkstrataSiteBuilder works</title>
+<desc>You edit Markdown files in a local folder, and OneDrive syncs it with a SharePoint document library. On the site, the renderer page Wiki.aspx holds the Markstrata web part, which shows one document from the library at a time. MarkstrataSiteBuilder writes the index files into the folder, creates the renderer page and writes the site menu.</desc>
+<rect width="800" height="340" rx="14" fill="#F6F9F9"/>
+<g font-family="'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
+<rect x="24" y="28" width="206" height="104" rx="10" fill="#FFFFFF" stroke="#D9922B" stroke-width="1.5"/>
+<text x="127" y="60" font-size="17" font-weight="600" fill="#072830" text-anchor="middle">Your Folder</text>
+<text x="127" y="88" font-size="14" font-weight="400" fill="#3A5259" text-anchor="middle">Markdown files</text>
+<text x="127" y="108" font-size="13" font-weight="400" fill="#3A5259" text-anchor="middle">in a synced library</text>
+<rect x="297" y="28" width="206" height="104" rx="10" fill="#FFFFFF" stroke="#C1CFD3" stroke-width="1.5"/>
+<text x="400" y="60" font-size="17" font-weight="600" fill="#072830" text-anchor="middle">Document Library</text>
+<text x="400" y="88" font-size="14" font-weight="400" fill="#3A5259" text-anchor="middle">The same files,</text>
+<text x="400" y="108" font-size="13" font-weight="400" fill="#3A5259" text-anchor="middle">in SharePoint</text>
+<rect x="570" y="28" width="206" height="104" rx="10" fill="#FFFFFF" stroke="#C1CFD3" stroke-width="1.5"/>
+<text x="673" y="60" font-size="17" font-weight="600" fill="#072830" text-anchor="middle">Your Site</text>
+<text x="673" y="88" font-size="14" font-weight="400" fill="#3A5259" text-anchor="middle">Menu, and Wiki.aspx</text>
+<text x="673" y="108" font-size="13" font-weight="400" fill="#3A5259" text-anchor="middle">with the Markstrata web part</text>
+<path d="M236 80H290" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M283 73l8 7-8 7" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 80H236" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M243 73l-8 7 8 7" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="263" y="68" font-size="12" font-weight="400" fill="#3A5259" text-anchor="middle">Sync</text>
+<path d="M509 80H563" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M556 73l8 7-8 7" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="536" y="68" font-size="12" font-weight="400" fill="#3A5259" text-anchor="middle">Read</text>
+<rect x="24" y="226" width="752" height="88" rx="10" fill="#E9F5F6" stroke="#0F7B86" stroke-width="1.5"/>
+<text x="400" y="292" font-size="18" font-weight="700" fill="#072830" text-anchor="middle">MarkstrataSiteBuilder</text>
+<text x="127" y="254" font-size="14" font-weight="600" fill="#072830" text-anchor="middle">Index files</text>
+<text x="673" y="254" font-size="14" font-weight="600" fill="#072830" text-anchor="middle">Renderer page and menu</text>
+<text x="400" y="254" font-size="13" font-weight="400" fill="#3A5259" text-anchor="middle">PowerShell, run by you or a schedule</text>
+<path d="M127 224V142" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 149l7-8 7 8" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139" y="188" font-size="12" font-weight="400" fill="#3A5259" text-anchor="start">Writes</text>
+<path d="M673 224V142" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M666 149l7-8 7 8" fill="none" stroke="#0F7B86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="661" y="188" font-size="12" font-weight="400" fill="#3A5259" text-anchor="end">Creates and updates</text>
+</g></svg>

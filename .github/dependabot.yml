@@ -1,0 +1,12 @@
+# Keeps the actions in the workflows current. Dependabot has no support for PowerShell modules,
+# so PnP.PowerShell, Pester and PSScriptAnalyzer are not listed here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
