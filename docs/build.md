@@ -19,6 +19,38 @@ categories. The menu is built from the same folders. [Organise the Menu](menu.md
 
 **Nothing is copied.** The page reads the file from the library each time, so the file stays the only copy.
 
+### What an Index Looks Like
+
+Take a folder with two categories and three documents:
+
+```text
+Alpha/Page One.md
+Alpha/Section/Page Three.md
+Beta/Page Two.md
+```
+
+`New-MarkstrataIndex` writes `Home.md` and one index per category into that folder, and answers with a summary:
+
+```text
+LibraryRoot : C:\Docs
+Categories  : 2
+Documents   : 3
+Written     : 3
+HomePath    : C:\Docs\Home.md
+```
+
+This is the `Alpha\Alpha.md` it writes:
+
+```markdown
+# Alpha
+
+- [[Page One]]
+
+## Section
+
+- [[Section/Page Three|Page Three]]
+```
+
 ## Build It for the First Time
 
 First [set up the module](install.md) and let `Test-MarkstrataAccess` pass. Then:

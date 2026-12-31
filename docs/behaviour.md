@@ -14,6 +14,11 @@ repository. It also keeps a module update from taking your settings with it.
 `categories.json` and `category-groups.json` are created by `Initialize-MarkstrataConfig`, or the first time anything
 reads them.
 
+## Two Projects, Two Releases
+
+The module and the [Markstrata web part](https://github.com/CodyRWhite/Markstrata) are released separately. A web part
+goes to a tenant app catalogue, and a PowerShell module doesn't.
+
 ## Index Files
 
 - **A category's index** is named after its folder, such as `Alpha/Alpha.md`. It lists the documents, and the subfolders
