@@ -33,7 +33,8 @@ Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
 Every finding of the second command fails the check. `-CI` writes `testResults.xml`, which git ignores. Pull requests
 also get a dependency review, which fails on new dependencies with serious known problems.
 
-**The tests are offline.** They run against a configuration that's put into module scope, not against the shipped file or
+**The tests are offline.** They cover paths and links, index files, categories, settings, web part selection, menu style
+and the refresh sequence. They run against a configuration that's put into module scope, not against the shipped file or
 yours. A passing run says something about the code, not about a tenant.
 
 ## Working from a Checkout

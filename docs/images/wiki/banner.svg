@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" width="960" height="360"><title>MarkstrataSiteBuilder: A folder of Markdown, published as a SharePoint site.</title>
+<rect width="960" height="360" rx="20" fill="#072830"/>
+<g transform="translate(0 16)">
+<svg x="56" y="56" width="74" height="60" viewBox="0 0 292 236"><g fill="#FFFFFF" stroke="#FFFFFF">
+    <rect x="0" y="0" width="292" height="44" rx="22" stroke="none"/>
+    <rect x="0" y="64" width="220" height="44" rx="22" stroke="none"/>
+    <path d="M22 150 L146 214 L270 150" fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></svg>
+<g font-family="'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif">
+<text x="56" y="186" font-size="44" fill="#FFFFFF" font-weight="700" text-anchor="start">MarkstrataSiteBuilder</text>
+<text x="56" y="232" font-size="24" fill="#9BD6DA" font-weight="400" text-anchor="start">A folder of Markdown,</text>
+<text x="56" y="264" font-size="24" fill="#9BD6DA" font-weight="400" text-anchor="start">published as a SharePoint site.</text>
+</g>
+<path d="M584 104h40l12 14h60a10 10 0 0 1 10 10v118a10 10 0 0 1-10 10H584a10 10 0 0 1-10-10V114a10 10 0 0 1 10-10z" fill="#0A4048" stroke="#0F7B86" stroke-width="2"/>
+<g fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#F0B24A" d="M594 146h52M594 176h72M594 206h44"/></g>
+<path fill="none" stroke="#62BEC5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M722 182h28M741 172l10 10-10 10"/>
+<rect x="768" y="84" width="140" height="192" rx="12" fill="#FFFFFF"/><path d="M768 116V96a12 12 0 0 1 12-12h116a12 12 0 0 1 12 12v20z" fill="#0F7B86"/>
+<g fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#FFFFFF" d="M784 100h18M816 100h18M848 100h18"/><path stroke="#072830" stroke-width="7" d="M786 140h64"/><path stroke="#9BD6DA" d="M786 162h104M786 180h92M786 198h104"/><path stroke="#0F7B86" d="M786 226h48M786 246h66"/></g>
+</g></svg>
