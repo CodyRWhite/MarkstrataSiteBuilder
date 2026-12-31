@@ -1,0 +1,16 @@
+name: Something else
+description: An idea, a question, or a problem with the docs.
+body:
+  - type: textarea
+    id: about
+    attributes:
+      label: What is it about
+      description: Name the command, setting or page if there is one. Leave out tenant names and site addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What should be different
+    validations:
+      required: true

@@ -13,6 +13,10 @@ of issues, logs and commits.
 
 Merge when the checks are green.
 
+**The templates are checked.** Issues and pull requests need text under each heading. Tick each line of the checklist, or write
+`(n/a: reason)` after it. A comment says what is still missing, and an edit runs the check again. An incomplete issue
+closes after 14 days without an answer.
+
 ## Run the Checks
 
 CI runs these on Windows with PowerShell. Install what they need once:
