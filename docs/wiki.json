@@ -80,6 +80,13 @@
       "group": "Look It Up",
       "icon": "docs/images/wiki/troubleshooting.svg",
       "summary": "What the messages mean, why something is missing, and where the logs are."
+    },
+    {
+      "title": "Behaviour and Design Notes",
+      "file": "docs/behaviour.md",
+      "group": "Look It Up",
+      "icon": "docs/images/wiki/behaviour.svg",
+      "summary": "Why the module does what it does, from index files to the choice of web part."
     }
   ]
 }

@@ -79,8 +79,7 @@ Run the last command again, without `-SetHomePage`, after you add, move, rename 
 | [Settings](https://github.com/CodyRWhite/MarkstrataSiteBuilder/wiki/Settings) | Every setting, and HTML files |
 | [Commands](https://github.com/CodyRWhite/MarkstrataSiteBuilder/wiki/Commands) | Every command and option |
 | [Troubleshooting](https://github.com/CodyRWhite/MarkstrataSiteBuilder/wiki/Troubleshooting) | Messages, fixes and logs |
-
-[Behaviour and Design Notes](docs/behaviour.md) says why the module does what it does.
+| [Behaviour and Design Notes](https://github.com/CodyRWhite/MarkstrataSiteBuilder/wiki/Behaviour-and-Design-Notes) | Why the module does what it does |
 
 ## Contributing
 
