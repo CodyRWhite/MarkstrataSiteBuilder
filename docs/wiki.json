@@ -1,0 +1,85 @@
+{
+  "name": "MarkstrataSiteBuilder",
+  "tagline": "A folder of Markdown, published as a SharePoint site.",
+  "introduction": "{name} is a PowerShell module that turns a folder of Markdown files into a SharePoint Online site you can browse, with a menu, a home page and an index for each category. You keep writing Markdown, and a saved edit shows up as soon as it's synced.",
+  "notice": "**Not a Microsoft product.** {name} is an independent project under the MIT license. It needs the [Markstrata web part](https://github.com/CodyRWhite/Markstrata) on your site, which does the actual rendering. There's no published release yet, so [the module comes from the repository](install.md#get-the-module).",
+  "mark": "docs/images/wiki/mark.svg",
+  "banner": "docs/images/wiki/banner.svg",
+  "start": [
+    {
+      "title": "Set Up",
+      "text": "[Get the module](install.md#get-the-module), point it at your site and your folder, and connect."
+    },
+    {
+      "title": "Check",
+      "text": "[Run the check](install.md#check-before-you-build). It only reads, and tells you what's missing."
+    },
+    {
+      "title": "Build",
+      "text": "[Build the site](build.md#build-it-for-the-first-time) with one command. It replaces the site's menu, so look at the preview first."
+    }
+  ],
+  "overview": {
+    "file": "docs/images/wiki/overview.svg",
+    "alt": "You edit Markdown files in a local folder. OneDrive syncs the folder with the document library in SharePoint. The page Wiki.aspx reads a document from the library and shows it to your readers. MarkstrataSiteBuilder writes the index files into the folder, waits until folder and library match, and creates Wiki.aspx and the menu.",
+    "caption": "Your folder, the library and the site."
+  },
+  "guides": [
+    {
+      "title": "Install and Set Up",
+      "file": "docs/install.md",
+      "group": "Get Started",
+      "icon": "docs/images/wiki/install.svg",
+      "summary": "Get the module, point it at your site, sign in and check that everything is ready."
+    },
+    {
+      "title": "Build and Publish a Site",
+      "file": "docs/build.md",
+      "group": "Get Started",
+      "icon": "docs/images/wiki/build.svg",
+      "summary": "Build the site with one command, and know what to run after a change."
+    },
+    {
+      "title": "Organise the Menu",
+      "file": "docs/menu.md",
+      "group": "Go Further",
+      "icon": "docs/images/wiki/menu.svg",
+      "summary": "Name your categories, put them in groups and choose the menu style."
+    },
+    {
+      "title": "Images and Links",
+      "file": "docs/images-and-links.md",
+      "group": "Go Further",
+      "icon": "docs/images/wiki/images-and-links.svg",
+      "summary": "Add pictures, link documents to each other and tidy up an older library."
+    },
+    {
+      "title": "Unattended Runs",
+      "file": "docs/unattended.md",
+      "group": "Go Further",
+      "icon": "docs/images/wiki/unattended.svg",
+      "summary": "Refresh the site on a schedule, with an app that reaches one site only."
+    },
+    {
+      "title": "Settings",
+      "file": "docs/settings.md",
+      "group": "Look It Up",
+      "icon": "docs/images/wiki/settings.svg",
+      "summary": "Every setting with its default, and how to use a library of HTML files."
+    },
+    {
+      "title": "Commands",
+      "file": "docs/commands.md",
+      "group": "Look It Up",
+      "icon": "docs/images/wiki/commands.svg",
+      "summary": "All sixteen commands and what their options do."
+    },
+    {
+      "title": "Troubleshooting",
+      "file": "docs/troubleshooting.md",
+      "group": "Look It Up",
+      "icon": "docs/images/wiki/troubleshooting.svg",
+      "summary": "What the messages mean, why something is missing, and where the logs are."
+    }
+  ]
+}
