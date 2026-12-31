@@ -75,8 +75,8 @@ MarkstrataSiteBuilder builds and maintains the site around it.
 Initialize-MarkstrataConfig
 ```
 
-It asks for the site URL, the local folder holding your Markdown, and what the home page should
-be called. Everything else has a working default.
+It asks for the site URL, the local folder holding your Markdown, what the home page should be
+called and an optional one-line intro for it. Everything else has a working default.
 
 Settings are written to `%LOCALAPPDATA%\MarkstrataSiteBuilder\config.json`, never to the module
 folder, so updating the module doesn't take your configuration with it. An installed module, which
@@ -262,7 +262,12 @@ Register-MarkstrataApp -Unattended
 
 It creates the app and a self-signed certificate, grants it `Sites.Selected` and then access to
 **the target site and nothing else**, and records the client ID and thumbprint. The private key
-stays in `CurrentUser\My` and is never written to config.
+goes into `CurrentUser\My` and is never written to config.
+
+**The key is also exported to a file.** The `.cer` and the `.pfx`, which holds the private key, land
+in `%LOCALAPPDATA%\MarkstrataSiteBuilder` unless `-CertificateOutPath` names another folder. The
+`.pfx` gets a random password unless you pass `-CertificatePassword`. The module itself only reads
+the copy in `CurrentUser\My`.
 
 This is deliberately **not** `Sites.FullControl.All`. A documentation publisher has no business
 being able to read and rewrite every site in the tenant, and a leaked certificate should reach
@@ -306,16 +311,18 @@ Every command has full help: `Get-Help Publish-MarkstrataLibrary -Full`.
 
 - **Deletions recycle.** Pages and files go to the site recycle bin, recoverable for 93 days.
   Every destructive command supports `-WhatIf`.
-- **Three characters in a document name are always escaped in a URL**, whatever the encoding
-  setting: `&` splits the query string, `#` is taken as the page fragment, and `+` decodes to a
-  space. The first two fail silently, which is why they are not left to the encoding mode.
+- **Four characters in a document name are always escaped in a URL**, whatever the encoding
+  setting: `&` splits the query string, `#` is taken as the page fragment, `+` decodes to a
+  space, and `%` would be read as the start of an escape. The first two fail silently, which is why
+  they aren't left to the encoding mode.
 - **A document must not share its category folder's name.** It would collide with the generated
   index for that category.
 - **Group headings are not clickable** and have no page of their own.
 - **A navigation rebuild never changes the menu style.** Mega menu versus cascading is a deliberate
   choice made in the SharePoint UI, and `Update-MarkstrataNavigation` rebuilds the menu's
-  **contents** only. Change the style on purpose with `-MegaMenu` or `-CascadingMenu`. The summary's `MenuStyle`
-  says what the run did (`Unchanged`, `MegaMenu`, `CascadingMenu` or `Failed`).
+  **contents** only. Change the style on purpose with `-MegaMenu` or `-CascadingMenu`. The summary's
+  `MenuStyle` says what the run did (`Unchanged`, `MegaMenu`, `CascadingMenu` or `Failed`, and
+  `WhatIf` for a dry run).
 
   This is a **behaviour change**. Until 1.3.0 the command forced the style to mega menu on every
   run, because `navigation.megaMenu` defaulted to true and there was no way to opt out. A rebuild
